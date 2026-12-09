@@ -90,8 +90,9 @@ export function SshDialog() {
       await sshApi.save(c, sendSecret);
       await loadConnections();
       close();
-      if (connect) openTerminalTab(c.id);
-      else showToast("SSH host saved", "ok");
+      if (!connect) showToast("SSH host saved", "ok");
+      else if (c.filesOnly) useApp.getState().openFilesTab({ kind: "ssh", id: c.id });
+      else openTerminalTab(c.id);
     } catch (e) {
       showToast(e instanceof Error ? e.message : String(e), "error");
     } finally {
@@ -117,7 +118,7 @@ export function SshDialog() {
             </button>
           )}
           <button className="btn-primary" onClick={() => void save(true)} disabled={saving || !cfg.host || !cfg.user}>
-            {saving && <Spinner size={12} />} {isNew ? "Save & open terminal" : "Save & open"}
+            {saving && <Spinner size={12} />} {!isNew ? "Save & open" : cfg.filesOnly ? "Save & open files" : "Save & open terminal"}
           </button>
         </>
       }
@@ -182,6 +183,10 @@ export function SshDialog() {
             spellCheck={false}
           />
         </Field>
+        <label className="flex items-center gap-2 text-[12.5px]">
+          <input type="checkbox" checked={!!cfg.filesOnly} onChange={(e) => set("filesOnly", e.target.checked)} />
+          Files only (SFTP) <span className="text-faint">(the server has no terminal; clicking it opens the file manager)</span>
+        </label>
         <Field label="Authentication">
           <div className="flex rounded-md border border-border p-0.5">
             {(

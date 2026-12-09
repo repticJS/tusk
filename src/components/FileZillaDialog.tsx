@@ -84,7 +84,7 @@ export function FileZillaDialog() {
         };
         // SFTP runs over SSH, so those sites are saved as SSH hosts.
         if (site.protocol === "sftp") {
-          await sshApi.save({ ...blankSshHost(), ...common, auth: site.keyFile ? "key" : "password", keyPath: site.keyFile }, password);
+          await sshApi.save({ ...blankSshHost(), ...common, auth: site.keyFile ? "key" : "password", keyPath: site.keyFile, filesOnly: true }, password);
         } else {
           await ftpApi.save({ ...blankFtpSite(), ...common, protocol: site.protocol }, password);
         }
@@ -141,7 +141,7 @@ export function FileZillaDialog() {
               )}
               {found.sites.some((s) => s.protocol === "sftp") && (
                 <div className="mt-1 text-[12px] text-muted">
-                  SFTP sites are added as SSH hosts. Right-click one → <span className="text-text">Open file manager</span> to browse its files.
+                  SFTP sites are added as SSH hosts set to <span className="text-text">Files only</span>: clicking one opens the file manager.
                 </div>
               )}
               {found.locked > 0 && (

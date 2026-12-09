@@ -479,6 +479,7 @@ mod tests {
             color: None,
             save_secret: true,
             start_dir: None,
+            files_only: false,
             folder_id: folder.map(Into::into),
         }
     }

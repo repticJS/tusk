@@ -634,8 +634,10 @@ function SshNode({
             <span className="font-mono">{host.host}</span>
           )
         }
-        title={`${target}\nClick to open a terminal`}
-        onClick={() => !clickSuppressed() && openTerminalTab(host.id)}
+        title={`${target}\nClick to open ${host.filesOnly ? "the file manager" : "a terminal"}`}
+        onClick={() =>
+          !clickSuppressed() && (host.filesOnly ? useApp.getState().openFilesTab({ kind: "ssh", id: host.id }) : openTerminalTab(host.id))
+        }
         onContextMenu={(e) =>
           openMenu(e, [
             { label: "Open terminal", icon: <TerminalSquare size={13} />, onClick: () => openTerminalTab(host.id) },

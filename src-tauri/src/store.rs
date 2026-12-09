@@ -855,6 +855,7 @@ mod tests {
             color: None,
             save_secret: false,
             start_dir: None,
+            files_only: false,
             folder_id: None,
         }
     }

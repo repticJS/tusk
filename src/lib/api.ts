@@ -231,6 +231,8 @@ export interface SshHost {
   saveSecret: boolean;
   /** Folder the shell starts in, e.g. "/home/New Webapp" or "~/apps". */
   startDir?: string | null;
+  /** An SFTP-only server with no shell: clicking it opens the file manager. */
+  filesOnly?: boolean;
   /** Sidebar folder; null/undefined is the top level. */
   folderId?: string | null;
 }
