@@ -199,6 +199,11 @@ export function Sidebar() {
               icon: <Download size={13} />,
               onClick: () => useApp.getState().openImportDialog(null),
             },
+            {
+              label: "Import from FileZilla…",
+              icon: <Download size={13} />,
+              onClick: () => useApp.getState().openFileZillaDialog(null),
+            },
           ]}
         />
       </div>
@@ -409,6 +414,11 @@ function FolderNode({ folder, depth, tree }: { folder: Folder; depth: number; tr
               label: "Import into this folder…",
               icon: <Download size={13} />,
               onClick: () => useApp.getState().openImportDialog(folder.id),
+            },
+            {
+              label: "Import from FileZilla into this folder…",
+              icon: <Download size={13} />,
+              onClick: () => useApp.getState().openFileZillaDialog(folder.id),
             },
             "separator",
             { label: "Rename", icon: <Pencil size={13} />, hint: "F2", onClick: () => setRenamingFolder(folder.id) },

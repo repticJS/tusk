@@ -33,6 +33,7 @@ import { HostKeyPrompt, SshDialog, SshSecretPrompt } from "./components/SshDialo
 import { TableTab } from "./components/TableTab";
 import { RemoteFileTab } from "./components/RemoteFileTab";
 import { FilesTab } from "./components/FilesTab";
+import { FileZillaDialog } from "./components/FileZillaDialog";
 import { FtpDialog } from "./components/FtpDialog";
 import { RdpDialog } from "./components/RdpDialog";
 import { RdpTab } from "./components/RdpTab";
@@ -256,6 +257,7 @@ export default function App() {
       <CommandDialog />
       <RunConfirm />
       <ImportDialog />
+      <FileZillaDialog />
       <PasswordPrompt />
       <SshSecretPrompt />
       <HostKeyPrompt />

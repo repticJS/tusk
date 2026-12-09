@@ -355,6 +355,8 @@ interface State {
   shareFolderId: string | null;
   /** Import dialog: open, and the folder to import into (null: top level). */
   importDialog: { parentId: string | null } | null;
+  /** FileZilla import dialog: open, and the folder to import into (null: top level). */
+  fileZillaDialog: { parentId: string | null } | null;
   passwordRequest: PasswordRequest | null;
   sshSecretRequest: SshSecretRequest | null;
   hostKeyRequest: HostKeyRequest | null;
@@ -424,6 +426,8 @@ interface State {
   openShareDialog(folderId: string | null): void;
   openImportDialog(parentId?: string | null): void;
   closeImportDialog(): void;
+  openFileZillaDialog(parentId?: string | null): void;
+  closeFileZillaDialog(): void;
   openTunnelsTab(): void;
   loadShells(): Promise<void>;
   /** Opens a local terminal; the first detected shell when none is given. */
@@ -555,6 +559,7 @@ export const useApp = create<State>()(
       tunnelDialog: { open: false },
       shareFolderId: null,
       importDialog: null,
+      fileZillaDialog: null,
       passwordRequest: null,
       sshSecretRequest: null,
       hostKeyRequest: null,
@@ -981,6 +986,8 @@ export const useApp = create<State>()(
       openShareDialog: (shareFolderId) => set({ shareFolderId }),
       openImportDialog: (parentId = null) => set({ importDialog: { parentId } }),
       closeImportDialog: () => set({ importDialog: null }),
+      openFileZillaDialog: (parentId = null) => set({ fileZillaDialog: { parentId } }),
+      closeFileZillaDialog: () => set({ fileZillaDialog: null }),
 
       openTunnelsTab() {
         const existing = get().tabs.find((t) => t.kind === "tunnels");
