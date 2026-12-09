@@ -1044,6 +1044,17 @@ export function FilesTab({ tab, active }: { tab: FilesTabModel; active: boolean 
     }
   };
 
+  const usePlainFtp = async () => {
+    if (!site) return;
+    try {
+      await ftpApi.save({ ...site, protocol: "ftp" }, null);
+      await loadConnections();
+      void connect();
+    } catch (e) {
+      showToast(errText(e), "error");
+    }
+  };
+
   // ---- rendering ----
 
   const pick = (t: FilesTarget | null) => setFilesTarget(tab.id, t);
@@ -1093,6 +1104,11 @@ export function FilesTab({ tab, active }: { tab: FilesTabModel; active: boolean 
         {conn.kind === "FTP_TLS" && site && !site.acceptInvalidCerts && (
           <button className="btn-outline" onClick={() => void trustCertificate()} title="Encrypted, but the certificate isn't verified">
             <ShieldAlert size={13} /> Trust this server's certificate
+          </button>
+        )}
+        {conn.kind === "FTP_NO_TLS" && site && (
+          <button className="btn-outline" onClick={() => void usePlainFtp()} title="Your password and files are sent unencrypted">
+            <ShieldAlert size={13} /> Switch this site to plain FTP
           </button>
         )}
         {site && (

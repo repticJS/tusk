@@ -108,7 +108,14 @@ pub async fn ftp_connect(site: &FtpSite, password: &str) -> AppResult<Ftp> {
             .await
             .map_err(|e| AppError::msg(format!("Could not connect to {}:{}: {}", site.host, site.port, ftp_err(e).message)))?;
         if site.protocol == "ftps" {
-            ftp = ftp.into_secure(tls_connector(site.accept_invalid_certs)?, &site.host).await.map_err(ftp_err)?;
+            ftp = ftp.into_secure(tls_connector(site.accept_invalid_certs)?, &site.host).await.map_err(|e| match e {
+                // The server answered AUTH TLS with a refusal: it has no TLS, or its policy forbids it.
+                FtpError::UnexpectedResponse(r) => AppError::kind(
+                    "FTP_NO_TLS",
+                    format!("This server doesn't accept encrypted (FTPS) connections: {}", String::from_utf8_lossy(&r.body).trim()),
+                ),
+                e => ftp_err(e),
+            })?;
         }
         // Servers behind NAT often announce a private address for passive
         // mode; connect to the address we already reached instead.
