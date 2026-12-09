@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.0
+
+- Import FTP sites from FileZilla: **+** → **Import from FileZilla…** (or right-click a folder) reads `%APPDATA%\FileZilla\sitemanager.xml` or a file made with *File → Export*, and adds its FTP sites with their folders, start folders and saved passwords.
+- SFTP and implicit-FTPS sites in the file are skipped and listed, and passwords locked by a FileZilla master password are asked for when you connect.
+
 ## 0.18.3
 
 - Fixed a crash when closing the last remote desktop tab that goes through a FortiGate VPN.
