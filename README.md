@@ -119,7 +119,7 @@ A FileZilla-style **Files** tab (folder button at the top of the sidebar, right-
 
 FTP sites can go in folders and be shared like SSH hosts; their passwords are only included in encrypted shares.
 
-Coming from FileZilla? **+** → **Import from FileZilla…** (or right-click a folder) reads `%APPDATA%\FileZilla\sitemanager.xml` or a file made with *File → Export*, and adds its FTP sites with their folders, start folders and saved passwords. SFTP sites are skipped (add those as SSH hosts), and passwords locked by a FileZilla master password can't be read.
+Coming from FileZilla? **+** → **Import from FileZilla…** (or right-click a folder) reads `%APPDATA%\FileZilla\sitemanager.xml` or a file made with *File → Export*, and adds its sites with their folders, start folders and saved passwords. SFTP sites are added as SSH hosts, since SFTP runs over SSH. Passwords locked by a FileZilla master password can't be read.
 
 ### Remote desktop (RDP)
 

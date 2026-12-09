@@ -1,8 +1,8 @@
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { AlertCircle, FolderOpen, Server, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api, folderApi, ftpApi } from "../lib/api";
-import { blankFtpSite } from "../lib/defaults";
+import { api, folderApi, ftpApi, sshApi } from "../lib/api";
+import { blankFtpSite, blankSshHost } from "../lib/defaults";
 import { parseFileZilla, type FileZillaImport } from "../lib/filezilla";
 import { useApp } from "../store";
 import { Modal, Spinner } from "./ui";
@@ -10,7 +10,14 @@ import { Modal, Spinner } from "./ui";
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Import FTP sites from FileZilla's sitemanager.xml or an exported site file. */
+/** What a file holds, e.g. "2 FTP sites, 1 SFTP site". */
+function describe(found: FileZillaImport) {
+  const sftp = found.sites.filter((s) => s.protocol === "sftp").length;
+  const ftp = found.sites.length - sftp;
+  return [ftp ? count(ftp, "FTP site", "FTP sites") : null, sftp ? count(sftp, "SFTP site", "SFTP sites") : null].filter(Boolean).join(", ");
+}
+
+/** Import FTP and SFTP sites from FileZilla's sitemanager.xml or an exported site file. */
 export function FileZillaDialog() {
   const dialog = useApp((s) => s.fileZillaDialog);
   const close = () => useApp.getState().closeFileZillaDialog();
@@ -66,24 +73,25 @@ export function FileZillaDialog() {
       };
       for (const site of found.sites) {
         const password = withPasswords ? site.password : null;
-        await ftpApi.save(
-          {
-            ...blankFtpSite(),
-            id: crypto.randomUUID(),
-            name: site.name,
-            host: site.host,
-            port: site.port,
-            user: site.user,
-            protocol: site.protocol,
-            startDir: site.startDir,
-            folderId: await folderFor(site.path),
-          },
-          password,
-        );
+        const common = {
+          id: crypto.randomUUID(),
+          name: site.name,
+          host: site.host,
+          port: site.port,
+          user: site.user,
+          startDir: site.startDir,
+          folderId: await folderFor(site.path),
+        };
+        // SFTP runs over SSH, so those sites are saved as SSH hosts.
+        if (site.protocol === "sftp") {
+          await sshApi.save({ ...blankSshHost(), ...common, auth: site.keyFile ? "key" : "password", keyPath: site.keyFile }, password);
+        } else {
+          await ftpApi.save({ ...blankFtpSite(), ...common, protocol: site.protocol }, password);
+        }
         done++;
       }
       s.toggleFolder(root, true);
-      s.showToast(`Imported ${count(done, "FTP site", "FTP sites")} from FileZilla`, "ok");
+      s.showToast(`Imported ${describe(found)} from FileZilla`, "ok");
       close();
     } catch (e) {
       setProblem(`${errText(e)} (${done} of ${found.sites.length} imported)`);
@@ -121,7 +129,7 @@ export function FileZillaDialog() {
           <div className="flex items-start gap-2.5 rounded-md bg-bg px-3 py-2.5" data-filezilla-preview>
             <Server size={16} className="mt-0.5 shrink-0 text-warn" />
             <div className="min-w-0 flex-1">
-              <div className="font-medium">{found.sites.length ? count(found.sites.length, "FTP site", "FTP sites") : "No FTP sites in this file"}</div>
+              <div className="font-medium">{describe(found) || "No FTP or SFTP sites in this file"}</div>
               {found.sites.length > 0 && (
                 <div className="text-[12px] text-muted">
                   {found.sites
@@ -129,6 +137,11 @@ export function FileZillaDialog() {
                     .map((s) => s.name)
                     .join(", ")}
                   {found.sites.length > 6 && ` and ${found.sites.length - 6} more`}
+                </div>
+              )}
+              {found.sites.some((s) => s.protocol === "sftp") && (
+                <div className="mt-1 text-[12px] text-muted">
+                  SFTP sites are added as SSH hosts. Right-click one → <span className="text-text">Open file manager</span> to browse its files.
                 </div>
               )}
               {found.locked > 0 && (

@@ -7,7 +7,10 @@ export interface FileZillaSite {
   host: string;
   port: number;
   user: string;
-  protocol: FtpProtocol;
+  /** "sftp" sites become SSH hosts, which the file manager opens over SFTP. */
+  protocol: FtpProtocol | "sftp";
+  /** Private key file of an SFTP site that logs in with one. */
+  keyFile: string;
   /** Saved password, when the file has one Tusk can read. */
   password: string | null;
   startDir: string;
@@ -17,7 +20,7 @@ export interface FileZillaSite {
 
 export interface FileZillaImport {
   sites: FileZillaSite[];
-  /** Sites Tusk can't use as FTP sites, with the reason. */
+  /** Sites Tusk can't use, with the reason. */
   skipped: { name: string; reason: string }[];
   /** Sites whose password is locked by FileZilla's master password. */
   locked: number;
@@ -83,32 +86,32 @@ export function parseFileZilla(xml: string): FileZillaImport {
   const server = (el: Element, path: string[]) => {
     const host = text(el, "Host");
     const name = text(el, "Name") || ownText(el) || host;
-    // 0: FTP, TLS when the server offers it; 4: FTP over explicit TLS; 6: plain FTP only.
+    // 0: FTP, TLS when the server offers it; 1: SFTP; 4: FTP over explicit TLS; 6: plain FTP only.
     const protocol = text(el, "Protocol") || "0";
+    const sftp = protocol === "1";
     const reason =
-      protocol === "1"
-        ? "SFTP (add it as an SSH host)"
-        : protocol === "3"
-          ? "implicit FTPS isn't supported"
-          : !["0", "4", "6"].includes(protocol)
-            ? "not an FTP site"
-            : !host
-              ? "no host"
-              : null;
+      protocol === "3"
+        ? "implicit FTPS isn't supported"
+        : !["0", "1", "4", "6"].includes(protocol)
+          ? "not an FTP or SFTP site"
+          : !host
+            ? "no host"
+            : null;
     if (reason) {
       out.skipped.push({ name, reason });
       return;
     }
-    // Logon type 0 is anonymous, 2 asks for the password every time.
+    // Logon type 0 is anonymous, 2 asks for the password every time, 5 uses a key file.
     const logon = text(el, "Logontype");
-    const pass = logon === "0" || logon === "2" ? { value: null, locked: false } : password(el);
+    const pass = ["0", "2", "5"].includes(logon) ? { value: null, locked: false } : password(el);
     if (pass.locked) out.locked++;
     out.sites.push({
       name,
       host,
-      port: Number(text(el, "Port")) || 21,
+      port: Number(text(el, "Port")) || (sftp ? 22 : 21),
       user: logon === "0" ? "" : text(el, "User"),
-      protocol: protocol === "6" ? "ftp" : "ftps",
+      protocol: sftp ? "sftp" : protocol === "6" ? "ftp" : "ftps",
+      keyFile: sftp && logon === "5" ? text(el, "Keyfile") : "",
       password: pass.value,
       startDir: remoteDir(text(el, "RemoteDir")),
       path,
