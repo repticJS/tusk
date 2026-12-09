@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.1
+
+- Importing from FileZilla now brings in SFTP sites too. They're added as SSH hosts (SFTP runs over SSH), with their password or key file: right-click one → **Open file manager** to browse its files.
+- When an FTP server refuses encrypted connections (for example "534 Local policy on server does not allow TLS secure connections"), the Files tab says so and offers **Switch this site to plain FTP**.
+
 ## 0.19.0
 
 - Import FTP sites from FileZilla: **+** → **Import from FileZilla…** (or right-click a folder) reads `%APPDATA%\FileZilla\sitemanager.xml` or a file made with *File → Export*, and adds its FTP sites with their folders, start folders and saved passwords.
