@@ -226,7 +226,7 @@ export function RdpDialog() {
           </label>
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={cfg.clipboard} onChange={(e) => set("clipboard", e.target.checked)} />
-            Share the clipboard (copy and paste between the computers)
+            Share the clipboard (copy and paste text and files between the computers)
           </label>
         </div>
         <button type="submit" hidden />

@@ -1174,7 +1174,8 @@ impl Clipboard {
             let (done, wait) = tokio::sync::oneshot::channel();
             let key = id.to_string();
             let ok = app.run_on_main_thread(move || {
-                let factory = match ironrdp_cliprdr_native::WinClipboard::new(ClipboardProxy(tx)) {
+                // With file transfer: copied files are pasted across too, both ways.
+                let factory = match ironrdp_cliprdr_native::WinClipboard::with_file_transfer(ClipboardProxy(tx), true) {
                     Ok(cb) => {
                         let f = cb.backend_factory();
                         WIN_CLIPBOARDS.with(|m| m.borrow_mut().insert(key, cb));
