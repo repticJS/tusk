@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.2
+
+- Copy and paste files to and from a remote desktop: copy files in Explorer on one computer and paste them on the other, in either direction. It uses the connection's **Share the clipboard** option, which until now carried text only (Tusk on Windows).
+
 ## 0.19.1
 
 - Importing from FileZilla now brings in SFTP sites too. They're added as SSH hosts (SFTP runs over SSH), with their password or key file: right-click one → **Open file manager** to browse its files.
